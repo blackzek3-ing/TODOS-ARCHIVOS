@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Simple en Flask</title>
+    <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body>
+    <header>
+        <img src="/static/img/LogoUnefa.png" alt="LogoUnefa">
+    </header>
+    <div class="container">
+        <h1>Calculadora Flask</h1>
+        
+        <div class="result-box">
+            {% if result is not none %}
+                {{ num1 }} {{ op_symbol }} {{ num2 }} = <strong>{{ result }}</strong>
+            {% elif error %}
+                <span class="error">{{ error }}</span>
+            {% else %}
+                Resultado
+            {% endif %}
+        </div>
+        
+        <form method="POST" action="/">
+            <input type="hidden" name="num1" id="num1" value="">
+            
+            <input type="hidden" name="num2" id="num2" value="">
+            
+            <input type="hidden" name="operation" id="operation">
+            
+            <input type="text" id="display" readonly value="">
+
+            <div class="buttons">
+                <button type="button" onclick="appendToDisplay('7')">7</button>
+                <button type="button" onclick="appendToDisplay('8')">8</button>
+                <button type="button" onclick="appendToDisplay('9')">9</button>
+                <button type="button" class="op-button" onclick="setOperation('divide')">÷</button>
+                
+                <button type="button" onclick="appendToDisplay('4')">4</button>
+                <button type="button" onclick="appendToDisplay('5')">5</button>
+                <button type="button" onclick="appendToDisplay('6')">6</button>
+                <button type="button" class="op-button" onclick="setOperation('multiply')">×</button>
+                
+                <button type="button" onclick="appendToDisplay('1')">1</button>
+                <button type="button" onclick="appendToDisplay('2')">2</button>
+                <button type="button" onclick="appendToDisplay('3')">3</button>
+                <button type="button" class="op-button" onclick="setOperation('subtract')">-</button>
+                
+                <button type="button" onclick="clearDisplay()">C</button>
+                <button type="button" onclick="appendToDisplay('0')">0</button>
+                <button type="button" onclick="appendToDisplay('.')">.</button>
+                <button type="submit" class="op-button">=</button>
+                
+                </div>
+        </form>
+    </div>
+    
+    <script>
+        let currentInput = document.getElementById('display').value;
+        let num1Input = document.getElementById('num1');
+        let num2Input = document.getElementById('num2');
+        let operationInput = document.getElementById('operation');
+
+        document.getElementById('display').value = num2Input.value || num1Input.value || '';
+        
+        function appendToDisplay(value) {
+            if (value === '.' && currentInput.includes('.')) return;
+            currentInput += value;
+            document.getElementById('display').value = currentInput;
+        }
+
+        function setOperation(op) {
+
+            if (currentInput === '' && num1Input.value === '') return;
+            
+            if (num1Input.value === '') {
+                num1Input.value = currentInput;
+                currentInput = '';
+                document.getElementById('display').value = '';
+                operationInput.value = op;
+            } else {
+
+                if (currentInput !== '') {
+                    num2Input.value = currentInput;
+                    operationInput.value = op;
+
+                } else {
+                    operationInput.value = op;
+                }
+            }
+        }
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (currentInput !== '') {
+                num2Input.value = currentInput;
+            } else if (num1Input.value !== '' && operationInput.value !== '') {
+                 num2Input.value = num1Input.value;
+            } else {
+                e.preventDefault();
+                alert('Por favor, ingresa un número y una operación.');
+            }
+        });
+
+        function clearDisplay() {
+            num1Input.value = '';
+            num2Input.value = '';
+            operationInput.value = '';
+            currentInput = '';
+            document.getElementById('display').value = '';
+            window.location.href = '/'; 
+        }
+    </script>
+</body>
+</html>
